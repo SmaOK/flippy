@@ -1,0 +1,13 @@
+# 忽略编译产物
+*.crx
+*.pem
+
+# 忽略IDE配置
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# 忽略OS文件
+.DS_Store
+Thumbs.db
