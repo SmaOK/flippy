@@ -3,11 +3,40 @@ const STORAGE_KEY = 'anne-translator-config';
 
 // API配置信息
 const API_CONFIGS = {
+  // 免费无需Key
+  google: {
+    name: '谷歌翻译',
+    needKey: false,
+    hint: '无需配置，直接可用'
+  },
+  mymemory: {
+    name: 'MyMemory',
+    needKey: false,
+    hint: '免费每日1000次请求'
+  },
+  libretranslate: {
+    name: 'LibreTranslate',
+    needKey: false,
+    hint: '开源免费，无需配置'
+  },
+  // 需要API Key
   hunyuan: {
     name: '腾讯混元',
     needKey: true,
     hint: '在腾讯云开通混元API获取Key',
     url: 'https://cloud.tencent.com/document/product/1729/97764'
+  },
+  deepl: {
+    name: 'DeepL',
+    needKey: true,
+    hint: '在 deepl.com/pro 注册免费账号获取API Key',
+    url: 'https://www.deepl.com/pro-api'
+  },
+  microsoft: {
+    name: '微软翻译',
+    needKey: true,
+    hint: '在 Azure 门户注册 Translator 服务获取免费额度',
+    url: 'https://azure.microsoft.com/services/cognitive-services/translator/'
   },
   siliconflow: {
     name: '硅基流动',
@@ -21,16 +50,17 @@ const API_CONFIGS = {
     hint: '注册免费额度，API Key在设置中获取',
     url: 'https://platform.deepseek.com'
   },
-  libretranslate: {
-    name: 'LibreTranslate',
-    needKey: false,
-    hint: '使用公共免费服务器'
+  youdao: {
+    name: '有道翻译',
+    needKey: true,
+    hint: '在 ydtranslate.youdao.com 注册获取Key',
+    url: 'https://ai.youdao.com/'
   }
 };
 
 // 默认配置
 const DEFAULT_CONFIG = {
-  engine: 'libretranslate',
+  engine: 'google',
   apiKey: '',
   sourceLang: 'auto',
   targetLang: 'zh-CN',

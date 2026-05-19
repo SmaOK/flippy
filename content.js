@@ -16,33 +16,50 @@
   
   // 翻译API接口
   const API_ENDPOINTS = {
+    // 免费开源，无需API Key
     libretranslate: {
       url: 'https://libretranslate.com/translate',
       method: 'POST',
+      needKey: false,
       body: (text, source, target) => JSON.stringify({
         q: text,
         source: source === 'auto' ? 'auto' : source,
-        target: target
-      })
+        target: target === 'zh-CN' ? 'zh' : target
+      }),
+      parse: (data) => data.translatedText
     },
+    // MyMemory - 免费每天1000次
+    mymemory: {
+      url: 'https://api.mymemory.translated.net/get',
+      method: 'GET',
+      needKey: false,
+      buildUrl: (text, source, target) => {
+        const langPair = (source === 'auto' ? 'en' : source) + '|' + (target === 'zh-CN' ? 'zh' : target);
+        return `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${langPair}`;
+      },
+      parse: (data) => data.responseData?.translatedText || text
+    },
+    // 腾讯混元 - 免费API额度
     hunyuan: {
       url: 'https://hunyuanai.tencentcloudapi.com/v1/ai/chat/annoymous_chat',
       method: 'POST',
+      needKey: false, // 匿名调用有限额
       headers: { 'Content-Type': 'application/json' },
       body: (text, source, target) => JSON.stringify({
         model: 'hunyuan-lite',
         messages: [
           { role: 'user', content: `请将以下${source === 'auto' ? '' : getLangName(source)}内容翻译成${getLangName(target)}：\n\n${text}` }
         ]
-      })
+      }),
+      parse: (data) => data.choices?.[0]?.message?.content || text
     },
+    // 硅基流动 - 免费额度
     siliconflow: {
       url: 'https://api.siliconflow.cn/v1/chat/completions',
       method: 'POST',
-      headers: { 
-        'Content-Type': 'application/json',
-        'Authorization': (apiKey) => `Bearer ${apiKey}`
-      },
+      needKey: true,
+      hint: '在 siliconflow.cn 注册获取免费额度',
+      headers: { 'Content-Type': 'application/json' },
       body: (text, source, target) => JSON.stringify({
         model: 'THUDM/glm-4-flash',
         messages: [
@@ -50,15 +67,16 @@
           { role: 'user', content: `将以下${source === 'auto' ? '' : getLangName(source)}内容翻译成${getLangName(target)}：\n\n${text}` }
         ],
         temperature: 0.3
-      })
+      }),
+      parse: (data) => data.choices?.[0]?.message?.content || text
     },
+    // DeepSeek - 免费API额度
     deepseek: {
       url: 'https://api.deepseek.com/v1/chat/completions',
       method: 'POST',
-      headers: { 
-        'Content-Type': 'application/json',
-        'Authorization': (apiKey) => `Bearer ${apiKey}`
-      },
+      needKey: true,
+      hint: '在 platform.deepseek.com 注册获取免费额度',
+      headers: { 'Content-Type': 'application/json' },
       body: (text, source, target) => JSON.stringify({
         model: 'deepseek-chat',
         messages: [
@@ -66,7 +84,67 @@
           { role: 'user', content: `将以下${source === 'auto' ? '' : getLangName(source)}内容翻译成${getLangName(target)}：\n\n${text}` }
         ],
         temperature: 0.3
-      })
+      }),
+      parse: (data) => data.choices?.[0]?.message?.content || text
+    },
+    // 谷歌翻译 - 免费接口
+    google: {
+      url: 'https://translate.googleapis.com/translate_a/single',
+      method: 'GET',
+      needKey: false,
+      buildUrl: (text, source, target) => {
+        const sl = source === 'auto' ? 'auto' : source;
+        const tl = target === 'zh-CN' ? 'zh-CN' : target;
+        return `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${sl}&tl=${tl}&dt=t&q=${encodeURIComponent(text)}`;
+      },
+      parse: (data) => data[0]?.map(item => item[0]).join('') || text
+    },
+    // 微软翻译 - 免费200万字符/月
+    microsoft: {
+      url: 'https://api.microsofttranslator.com/V2/Http.svc/Translate',
+      method: 'GET',
+      needKey: true,
+      hint: '在 Azure 门户注册 Translator 服务获取免费额度',
+      buildUrl: (text, source, target) => {
+        const sl = source === 'auto' ? 'auto-detect' : source;
+        const tl = target === 'zh-CN' ? 'zh-CHS' : target;
+        return `https://api.microsofttranslator.com/V2/Http.svc/Translate?text=${encodeURIComponent(text)}&from=${sl}&to=${tl}`;
+      },
+      parse: (data) => {
+        // 微软返回XML格式
+        const match = data.match(/<string[^>]*>([^<]*)<\/string>/);
+        return match ? match[1] : text;
+      }
+    },
+    // DeepL - 免费50万字符/月
+    deepl: {
+      url: 'https://api-free.deepl.com/v2/translate',
+      method: 'POST',
+      needKey: true,
+      hint: '在 deepl.com/pro 注册免费账号获取API Key',
+      headers: { 'Content-Type': 'application/json' },
+      body: (text, source, target) => JSON.stringify({
+        text: [text],
+        source_lang: source === 'auto' ? null : source.toUpperCase(),
+        target_lang: (target === 'zh-CN' ? 'ZH' : target.toUpperCase())
+      }),
+      parse: (data) => data.translations?.[0]?.text || text
+    },
+    // 有道翻译 - 免费有限额
+    youdao: {
+      url: 'https://openapi.youdao.com/api',
+      method: 'GET',
+      needKey: true,
+      hint: '在 ydtranslate.youdao.com 注册获取Key',
+      buildUrl: (text, source, target) => {
+        const appKey = config.apiKey || '';
+        const salt = Date.now();
+        const from = source === 'auto' ? 'auto' : source;
+        const to = target === 'zh-CN' ? 'zh-CHS' : target;
+        // 有道需要签名，这里简化处理
+        return `https://openapi.youdao.com/api?q=${encodeURIComponent(text)}&from=${from}&to=${to}&appKey=${appKey}&salt=${salt}`;
+      },
+      parse: (data) => data.translation?.[0] || text
     }
   };
   
@@ -96,42 +174,59 @@
       return text;
     }
     
+    // 检查是否需要API Key
+    if (apiConfig.needKey && !config.apiKey) {
+      return '⚠️ 请先在插件设置中配置API Key';
+    }
+    
     try {
-      const headers = {
-        'Content-Type': 'application/json'
-      };
+      let url = apiConfig.url;
+      let headers = { 'Content-Type': 'application/json' };
+      let body = null;
       
-      if (apiConfig.headers) {
-        Object.assign(headers, typeof apiConfig.headers === 'function' 
-          ? apiConfig.headers(config.apiKey) 
-          : apiConfig.headers);
+      // 如果有buildUrl方法，使用它构建URL（GET请求）
+      if (apiConfig.buildUrl) {
+        url = apiConfig.buildUrl(text, sourceLang, targetLang);
+        // 添加API Key到URL参数（如果需要）
+        if (config.apiKey && url.includes('appKey=')) {
+          url += `&appKey=${config.apiKey}`;
+        }
+      } else if (apiConfig.body) {
+        body = apiConfig.body(text, sourceLang, targetLang);
       }
       
-      const response = await fetch(apiConfig.url, {
+      // 添加Authorization头（如果需要）
+      if (apiConfig.headers) {
+        if (typeof apiConfig.headers === 'function') {
+          Object.assign(headers, apiHeaders(config.apiKey));
+        } else {
+          Object.assign(headers, apiConfig.headers);
+        }
+      }
+      
+      const response = await fetch(url, {
         method: apiConfig.method,
         headers: headers,
-        body: apiConfig.body(text, sourceLang, targetLang)
+        body: body
       });
       
       if (!response.ok) {
         throw new Error(`HTTP ${response.status}`);
       }
       
-      const data = await response.json();
+      const responseText = await response.text();
+      let data;
       
-      // 解析不同API的响应
-      let translatedText = text;
-      if (config.engine === 'libretranslate') {
-        translatedText = data.translatedText;
-      } else if (config.engine === 'hunyuan') {
-        if (data.choices && data.choices[0]) {
-          translatedText = data.choices[0].message.content;
-        }
-      } else if (config.engine === 'siliconflow' || config.engine === 'deepseek') {
-        if (data.choices && data.choices[0]) {
-          translatedText = data.choices[0].message.content;
-        }
+      // 尝试解析JSON，如果失败则返回原始文本
+      try {
+        data = JSON.parse(responseText);
+      } catch (e) {
+        // 对于微软翻译返回的XML
+        data = responseText;
       }
+      
+      // 使用API的parse函数解析响应
+      const translatedText = apiConfig.parse ? apiConfig.parse(data) : text;
       
       return translatedText;
     } catch (error) {

@@ -181,10 +181,19 @@
     <div class="setting-group">
       <label>翻译引擎</label>
       <select id="engine">
-        <option value="libretranslate">LibreTranslate (免费开源)</option>
-        <option value="hunyuan">腾讯混元 (免费API)</option>
-        <option value="siliconflow">硅基流动 (免费额度)</option>
-        <option value="deepseek">DeepSeek (免费API)</option>
+        <optgroup label="🔥 免费无需Key">
+          <option value="google" selected>谷歌翻译 (推荐 - 免费)</option>
+          <option value="mymemory">MyMemory (每日1000次)</option>
+          <option value="libretranslate">LibreTranslate (开源免费)</option>
+        </optgroup>
+        <optgroup label="💰 免费额度需Key">
+          <option value="hunyuan">腾讯混元 (免费额度)</option>
+          <option value="deepl">DeepL (50万字符/月)</option>
+          <option value="microsoft">微软翻译 (200万字符/月)</option>
+          <option value="siliconflow">硅基流动 (免费额度)</option>
+          <option value="deepseek">DeepSeek (免费额度)</option>
+          <option value="youdao">有道翻译 (有限免费额)</option>
+        </optgroup>
       </select>
     </div>
     
