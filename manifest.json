@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Anne翻译 - 双语网页翻译",
+  "name": "Flippy-秒翻",
   "version": "1.0.0",
-  "description": "免费的AI双语网页翻译插件，支持选词翻译、悬浮翻译、输入框即时翻译",
+  "description": "免费的AI双语网页翻译插件，秒翻全球，畅快阅读！支持选词翻译、悬浮翻译、输入框即时翻译",
   "permissions": [
     "storage",
     "activeTab",

@@ -1,6 +1,6 @@
-# 🧠 Anne翻译 - Chrome 扩展
+# ⚡ Flippy-秒翻 - Chrome 扩展
 
-> 免费的 AI 双语网页翻译插件，支持选词翻译、悬浮翻译、输入框即时翻译
+> 免费的 AI 双语网页翻译插件，秒翻全球，畅快阅读！
 
 ## ✨ 功能特性
 
@@ -82,4 +82,4 @@ MIT License - 欢迎Fork和Star！
 
 ---
 
-**Made with ❤️ by AnneBuddy**
+**Made with ❤️ by Flippy Team**

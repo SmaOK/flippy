@@ -1,4 +1,4 @@
-// Anne翻译 - 内容脚本
+// Flippy-秒翻 - 内容脚本
 // 负责网页翻译、选词翻译、悬浮翻译功能
 
 (function() {
@@ -245,7 +245,7 @@
     tooltip.className = 'anne-translator-tooltip';
     tooltip.innerHTML = `
       <div class="tooltip-header">
-        <span>🧠 Anne翻译</span>
+        <span>⚡ Flippy-秒翻</span>
         <button class="tooltip-close">&times;</button>
       </div>
       <div class="tooltip-content"></div>
@@ -423,5 +423,5 @@
     }
   });
   
-  console.log('Anne翻译插件已加载');
+  console.log('Flippy-秒翻插件已加载');
 })();
