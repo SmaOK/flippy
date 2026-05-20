@@ -65,7 +65,11 @@ const DEFAULT_CONFIG = {
   sourceLang: 'auto',
   targetLang: 'zh-CN',
   hoverTranslate: true,
-  spaceTranslate: true
+  spaceTranslate: true,
+  translateTitle: true,
+  bilingualMode: true,
+  translationStyle: 'default',
+  minChar: 2
 };
 
 // DOM元素
@@ -77,8 +81,13 @@ const sourceLangSelect = document.getElementById('sourceLang');
 const targetLangSelect = document.getElementById('targetLang');
 const hoverTranslateCheck = document.getElementById('hoverTranslate');
 const spaceTranslateCheck = document.getElementById('spaceTranslate');
+const translateTitleCheck = document.getElementById('translateTitle');
+const bilingualModeCheck = document.getElementById('bilingualMode');
+const translationStyleSelect = document.getElementById('translationStyle');
+const minCharInput = document.getElementById('minChar');
 const saveBtn = document.getElementById('saveBtn');
 const translatePageBtn = document.getElementById('translatePageBtn');
+const resetBtn = document.getElementById('resetBtn');
 const statusDiv = document.getElementById('status');
 
 // 显示状态消息
@@ -103,6 +112,10 @@ async function loadConfig() {
     targetLangSelect.value = config.targetLang;
     hoverTranslateCheck.checked = config.hoverTranslate;
     spaceTranslateCheck.checked = config.spaceTranslate;
+    translateTitleCheck.checked = config.translateTitle !== false;
+    bilingualModeCheck.checked = config.bilingualMode !== false;
+    translationStyleSelect.value = config.translationStyle || 'default';
+    minCharInput.value = config.minChar || 2;
     
     updateApiKeyUI();
   } catch (error) {
@@ -133,7 +146,11 @@ async function saveConfig() {
     sourceLang: sourceLangSelect.value,
     targetLang: targetLangSelect.value,
     hoverTranslate: hoverTranslateCheck.checked,
-    spaceTranslate: spaceTranslateCheck.checked
+    spaceTranslate: spaceTranslateCheck.checked,
+    translateTitle: translateTitleCheck.checked,
+    bilingualMode: bilingualModeCheck.checked,
+    translationStyle: translationStyleSelect.value,
+    minChar: parseInt(minCharInput.value) || 2
   };
   
   // 检查是否需要API Key
@@ -158,6 +175,19 @@ async function saveConfig() {
   }
 }
 
+// 重置配置
+async function resetConfig() {
+  if (confirm('确定要重置所有设置为默认值吗？')) {
+    try {
+      await chrome.storage.sync.set({ [STORAGE_KEY]: DEFAULT_CONFIG });
+      loadConfig();
+      showStatus('已重置为默认设置!', 'success');
+    } catch (error) {
+      console.error('重置失败:', error);
+    }
+  }
+}
+
 // 翻译当前页面
 async function translatePage() {
   try {
@@ -179,6 +209,7 @@ async function translatePage() {
 engineSelect.addEventListener('change', updateApiKeyUI);
 saveBtn.addEventListener('click', saveConfig);
 translatePageBtn.addEventListener('click', translatePage);
+resetBtn.addEventListener('click', resetConfig);
 
 // 页面加载时加载配置
 document.addEventListener('DOMContentLoaded', loadConfig);

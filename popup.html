@@ -242,6 +242,40 @@
     
     <button id="saveBtn" class="btn btn-primary">保存设置</button>
     <button id="translatePageBtn" class="btn btn-secondary">翻译当前页面</button>
+    <button id="resetBtn" class="btn btn-secondary" style="margin-top:5px;color:#999;">重置所有设置</button>
+    
+    <div class="setting-group" style="margin-top:20px;border-top:1px solid #eee;padding-top:15px;">
+      <label style="color:#667eea;font-weight:700;">⚙️ 进阶设置</label>
+    </div>
+    
+    <div class="setting-group">
+      <label>
+        <input type="checkbox" id="translateTitle"> 翻译网页标题
+      </label>
+    </div>
+    
+    <div class="setting-group">
+      <label>
+        <input type="checkbox" id="bilingualMode" checked> 双语对照模式
+      </label>
+      <div class="hint">关闭则仅显示译文</div>
+    </div>
+    
+    <div class="setting-group">
+      <label>译文样式</label>
+      <select id="translationStyle">
+        <option value="default">默认样式（无特殊标记）</option>
+        <option value="underline">下划线标记</option>
+        <option value="highlight">背景高亮</option>
+        <option value="italic">斜体标记</option>
+      </select>
+    </div>
+    
+    <div class="setting-group">
+      <label>最小翻译段落字符数</label>
+      <input type="number" id="minChar" value="2" min="1" max="50">
+      <div class="hint">少于该字符的段落不翻译</div>
+    </div>
     
     <div class="shortcuts">
       <h3>⌨️ 快捷键</h3>
@@ -257,6 +291,10 @@
         <span>悬浮翻译</span>
         <kbd>Ctrl + 鼠标悬停</kbd>
       </div>
+    </div>
+    
+    <div style="text-align:center;margin-top:15px;color:#999;font-size:11px;">
+      Flippy-秒翻 v1.0.2 | 让翻译更简单
     </div>
   </div>
   
