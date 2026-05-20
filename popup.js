@@ -58,9 +58,9 @@ const API_CONFIGS = {
   }
 };
 
-// 默认配置
+// 默认配置 - 使用MyMemory更稳定
 const DEFAULT_CONFIG = {
-  engine: 'google',
+  engine: 'mymemory',
   apiKey: '',
   sourceLang: 'auto',
   targetLang: 'zh-CN',

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Flippy-秒翻",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "免费的AI双语网页翻译插件，秒翻全球，畅快阅读！支持选词翻译、悬浮翻译、输入框即时翻译",
   "permissions": [
     "storage",
@@ -13,7 +13,7 @@
     "<all_urls>"
   ],
   "content_security_policy": {
-    "extension_pages": "script-src 'self'; style-src 'self' 'unsafe-inline'"
+    "extension_pages": "script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'"
   },
   "action": {
     "default_popup": "popup.html",
