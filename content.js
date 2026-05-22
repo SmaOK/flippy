@@ -107,31 +107,35 @@
       parse: (data) => data.choices?.[0]?.message?.content || text,
       delay: 1000
     },
-    // 谷歌翻译 - 免费接口 (使用新版API)
+    // 谷歌翻译 - 免费接口 (官方标准API)
     google: {
-      url: 'https://translate.googleapis.com/translate_a/t',
+      url: 'https://translate.googleapis.com/translate_a/single',
       method: 'GET',
       needKey: false,
       buildUrl: (text, source, target) => {
         const sl = source === 'auto' ? 'auto' : source;
         const tl = target === 'zh-CN' ? 'zh-CN' : target;
-        return `https://translate.googleapis.com/translate_a/t?client=gtx&sl=${sl}&tl=${tl}&dt=t&q=${encodeURIComponent(text)}`;
+        return `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${sl}&tl=${tl}&dt=t&q=${encodeURIComponent(text)}`;
       },
-      parse: (data) => data[0]?.map(item => item[0]).join('') || text,
-      delay: 500
+      parse: (data) => {
+        if (!data || !data[0]) return text;
+        return data[0].map(item => item[0]).join('');
+      }
     },
-    // 谷歌翻译备用端点
+    // 谷歌翻译备用端点 (使用 webapp 客户端)
     google2: {
-      url: 'https://translate.google.com/translate_a/single',
+      url: 'https://translate.googleapis.com/translate_a/single',
       method: 'GET',
       needKey: false,
       buildUrl: (text, source, target) => {
         const sl = source === 'auto' ? 'auto' : source;
         const tl = target === 'zh-CN' ? 'zh-CN' : target;
-        return `https://translate.google.com/translate_a/single?client=webapp&sl=${sl}&tl=${tl}&dt=t&q=${encodeURIComponent(text)}`;
+        return `https://translate.googleapis.com/translate_a/single?client=webapp&sl=${sl}&tl=${tl}&dt=t&q=${encodeURIComponent(text)}`;
       },
-      parse: (data) => data[0]?.map(item => item[0]).join('') || text,
-      delay: 800
+      parse: (data) => {
+        if (!data || !data[0]) return text;
+        return data[0].map(item => item[0]).join('');
+      }
     },
     // 微软翻译 - 免费200万字符/月
     microsoft: {

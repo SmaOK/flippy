@@ -5,19 +5,19 @@ const STORAGE_KEY = 'anne-translator-config';
 const API_CONFIGS = {
   // 免费无需Key
   google: {
-    name: '谷歌翻译',
+    name: '谷歌翻译 (推荐)',
     needKey: false,
-    hint: '无需配置，直接可用 (备用)'
+    hint: '无需配置，直接可用，最稳定'
   },
   google2: {
-    name: '谷歌翻译 (备用2)',
+    name: '谷歌翻译 (备用)',
     needKey: false,
-    hint: '备用服务器，更稳定'
+    hint: '使用 webapp 客户端，更稳定'
   },
   mymemory: {
-    name: 'MyMemory (推荐)',
+    name: 'MyMemory',
     needKey: false,
-    hint: '免费每日1000次，最稳定'
+    hint: '免费每日1000次'
   },
   mymemory2: {
     name: 'MyMemory (备用)',
