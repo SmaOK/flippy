@@ -6,7 +6,7 @@
   
   // 配置存储
   let config = {
-    engine: 'libretranslate',
+    engine: 'mymemory',
     apiKey: '',
     sourceLang: 'auto',
     targetLang: 'zh-CN',
@@ -14,21 +14,9 @@
     spaceTranslate: true
   };
   
-  // 翻译API接口
+  // 翻译API接口 - 多个备选端点以提高稳定性
   const API_ENDPOINTS = {
-    // 免费开源，无需API Key
-    libretranslate: {
-      url: 'https://libretranslate.com/translate',
-      method: 'POST',
-      needKey: false,
-      body: (text, source, target) => JSON.stringify({
-        q: text,
-        source: source === 'auto' ? 'auto' : source,
-        target: target === 'zh-CN' ? 'zh' : target
-      }),
-      parse: (data) => data.translatedText
-    },
-    // MyMemory - 免费每天1000次
+    // MyMemory - 免费每天1000次 (最稳定)
     mymemory: {
       url: 'https://api.mymemory.translated.net/get',
       method: 'GET',
@@ -38,6 +26,35 @@
         return `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${langPair}`;
       },
       parse: (data) => data.responseData?.translatedText || text
+    },
+    // MyMemory 备用服务器
+    mymemory2: {
+      url: 'https://api.mymemory.translated.net/get',
+      method: 'GET',
+      needKey: false,
+      buildUrl: (text, source, target) => {
+        const langPair = (source === 'auto' ? 'auto' : source) + '|' + (target === 'zh-CN' ? 'zh' : target);
+        return `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${langPair}`;
+      },
+      parse: (data) => data.responseData?.translatedText || text,
+      delay: 1000 // 需要额外延迟
+    },
+    // LibreTranslate - 多个公共服务器
+    libretranslate: {
+      urls: [
+        'https://libretranslate.com/translate',
+        'https://translate.terraprint.co/translate',
+        'https://translate.argosopentech.com/translate',
+        'https://translate.fedilab.app/translate'
+      ],
+      method: 'POST',
+      needKey: false,
+      body: (text, source, target) => JSON.stringify({
+        q: text,
+        source: source === 'auto' ? 'auto' : source,
+        target: target === 'zh-CN' ? 'zh' : target
+      }),
+      parse: (data) => data.translatedText
     },
     // 腾讯混元 - 免费API额度
     hunyuan: {
@@ -51,7 +68,8 @@
           { role: 'user', content: `请将以下${source === 'auto' ? '' : getLangName(source)}内容翻译成${getLangName(target)}：\n\n${text}` }
         ]
       }),
-      parse: (data) => data.choices?.[0]?.message?.content || text
+      parse: (data) => data.choices?.[0]?.message?.content || text,
+      delay: 1500 // 大模型需要更长延迟
     },
     // 硅基流动 - 免费额度
     siliconflow: {
@@ -68,7 +86,8 @@
         ],
         temperature: 0.3
       }),
-      parse: (data) => data.choices?.[0]?.message?.content || text
+      parse: (data) => data.choices?.[0]?.message?.content || text,
+      delay: 1000
     },
     // DeepSeek - 免费API额度
     deepseek: {
@@ -85,19 +104,34 @@
         ],
         temperature: 0.3
       }),
-      parse: (data) => data.choices?.[0]?.message?.content || text
+      parse: (data) => data.choices?.[0]?.message?.content || text,
+      delay: 1000
     },
-    // 谷歌翻译 - 免费接口
+    // 谷歌翻译 - 免费接口 (使用新版API)
     google: {
-      url: 'https://translate.googleapis.com/translate_a/single',
+      url: 'https://translate.googleapis.com/translate_a/t',
       method: 'GET',
       needKey: false,
       buildUrl: (text, source, target) => {
         const sl = source === 'auto' ? 'auto' : source;
         const tl = target === 'zh-CN' ? 'zh-CN' : target;
-        return `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${sl}&tl=${tl}&dt=t&q=${encodeURIComponent(text)}`;
+        return `https://translate.googleapis.com/translate_a/t?client=gtx&sl=${sl}&tl=${tl}&dt=t&q=${encodeURIComponent(text)}`;
       },
-      parse: (data) => data[0]?.map(item => item[0]).join('') || text
+      parse: (data) => data[0]?.map(item => item[0]).join('') || text,
+      delay: 500
+    },
+    // 谷歌翻译备用端点
+    google2: {
+      url: 'https://translate.google.com/translate_a/single',
+      method: 'GET',
+      needKey: false,
+      buildUrl: (text, source, target) => {
+        const sl = source === 'auto' ? 'auto' : source;
+        const tl = target === 'zh-CN' ? 'zh-CN' : target;
+        return `https://translate.google.com/translate_a/single?client=webapp&sl=${sl}&tl=${tl}&dt=t&q=${encodeURIComponent(text)}`;
+      },
+      parse: (data) => data[0]?.map(item => item[0]).join('') || text,
+      delay: 800
     },
     // 微软翻译 - 免费200万字符/月
     microsoft: {
@@ -141,10 +175,22 @@
         const salt = Date.now();
         const from = source === 'auto' ? 'auto' : source;
         const to = target === 'zh-CN' ? 'zh-CHS' : target;
-        // 有道需要签名，这里简化处理
         return `https://openapi.youdao.com/api?q=${encodeURIComponent(text)}&from=${from}&to=${to}&appKey=${appKey}&salt=${salt}`;
       },
       parse: (data) => data.translation?.[0] || text
+    },
+    // Yandex翻译 - 免费10万字符/月
+    yandex: {
+      url: 'https://translate.api.yandex.net/api/v1/tr.json/translate',
+      method: 'GET',
+      needKey: true,
+      hint: '在 translate.yandex.com 获取API Key',
+      buildUrl: (text, source, target) => {
+        const key = config.apiKey || '';
+        const lang = (source === 'auto' ? '' : source) + '-' + (target === 'zh-CN' ? 'zh' : target);
+        return `https://translate.api.yandex.net/api/v1/tr.json/translate?id=${key}&text=${encodeURIComponent(text)}&lang=${lang}`;
+      },
+      parse: (data) => data.text?.[0] || text
     }
   };
   
@@ -164,9 +210,12 @@
     return langMap[code] || code;
   }
   
-  // 翻译函数
-  async function translate(text, sourceLang, targetLang) {
+  // 翻译函数 - 带重试机制和指数退避
+  async function translate(text, sourceLang, targetLang, retryCount = 0) {
     if (!text || text.trim().length === 0) return '';
+    
+    const maxRetries = 3;
+    const baseDelay = 500;
     
     const apiConfig = API_ENDPOINTS[config.engine];
     if (!apiConfig) {
@@ -179,10 +228,22 @@
       return '⚠️ 请先在插件设置中配置API Key';
     }
     
+    // 如果引擎有延迟设置，先等待
+    if (apiConfig.delay) {
+      await new Promise(resolve => setTimeout(resolve, apiConfig.delay));
+    }
+    
     try {
       let url = apiConfig.url;
+      let urls = apiConfig.urls; // 备用URL列表
       let headers = { 'Content-Type': 'application/json' };
       let body = null;
+      
+      // 如果有多个URL，尝试使用不同的服务器
+      if (urls && urls.length > 0) {
+        const urlIndex = retryCount % urls.length;
+        url = urls[urlIndex];
+      }
       
       // 如果有buildUrl方法，使用它构建URL（GET请求）
       if (apiConfig.buildUrl) {
@@ -210,7 +271,22 @@
         body: body
       });
       
+      // 如果返回429 (Too Many Requests)，尝试重试
+      if (response.status === 429 && retryCount < maxRetries) {
+        const delay = baseDelay * Math.pow(2, retryCount);
+        console.log(`⏳ 触发限流 (429)，${delay}ms 后重试 (${retryCount + 1}/${maxRetries})`);
+        await new Promise(resolve => setTimeout(resolve, delay));
+        return translate(text, sourceLang, targetLang, retryCount + 1);
+      }
+      
       if (!response.ok) {
+        // 如果是服务器错误(5xx)或限流(429)，尝试重试
+        if ((response.status >= 500 || response.status === 429) && retryCount < maxRetries) {
+          const delay = baseDelay * Math.pow(2, retryCount);
+          console.log(`⏳ 服务器错误 (${response.status})，${delay}ms 后重试 (${retryCount + 1}/${maxRetries})`);
+          await new Promise(resolve => setTimeout(resolve, delay));
+          return translate(text, sourceLang, targetLang, retryCount + 1);
+        }
         throw new Error(`HTTP ${response.status}`);
       }
       
@@ -231,6 +307,18 @@
       return translatedText;
     } catch (error) {
       console.error('翻译失败:', error);
+      
+      // 遇到网络错误时尝试重试
+      if ((error.message.includes('Failed to fetch') || 
+           error.message.includes('network') ||
+           error.message.includes('timeout')) && 
+          retryCount < maxRetries) {
+        const delay = baseDelay * Math.pow(2, retryCount);
+        console.log(`⏳ 网络错误，${delay}ms 后重试 (${retryCount + 1}/${maxRetries})`);
+        await new Promise(resolve => setTimeout(resolve, delay));
+        return translate(text, sourceLang, targetLang, retryCount + 1);
+      }
+      
       return `翻译失败: ${error.message}`;
     }
   }

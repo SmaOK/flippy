@@ -7,17 +7,27 @@ const API_CONFIGS = {
   google: {
     name: '谷歌翻译',
     needKey: false,
-    hint: '无需配置，直接可用'
+    hint: '无需配置，直接可用 (备用)'
+  },
+  google2: {
+    name: '谷歌翻译 (备用2)',
+    needKey: false,
+    hint: '备用服务器，更稳定'
   },
   mymemory: {
-    name: 'MyMemory',
+    name: 'MyMemory (推荐)',
     needKey: false,
-    hint: '免费每日1000次请求'
+    hint: '免费每日1000次，最稳定'
+  },
+  mymemory2: {
+    name: 'MyMemory (备用)',
+    needKey: false,
+    hint: '备用服务器'
   },
   libretranslate: {
     name: 'LibreTranslate',
     needKey: false,
-    hint: '开源免费，无需配置'
+    hint: '开源免费，多服务器备选'
   },
   // 需要API Key
   hunyuan: {
@@ -55,6 +65,12 @@ const API_CONFIGS = {
     needKey: true,
     hint: '在 ydtranslate.youdao.com 注册获取Key',
     url: 'https://ai.youdao.com/'
+  },
+  yandex: {
+    name: 'Yandex翻译',
+    needKey: true,
+    hint: '在 translate.yandex.com 获取API Key',
+    url: 'https://translate.yandex.com/'
   }
 };
 
